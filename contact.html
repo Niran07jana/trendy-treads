@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Trendy Threads - Contact</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+</head>
+<body>
+
+  <div id="loader">
+    <div class="loader-text">Trendy Threads</div>
+    <div class="loader-bar"><span></span></div>
+  </div>
+
+  <nav id="navbar">
+    <div class="nav-brand">Trendy Threads</div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="products.html">Shop</a></li>
+      <li><a href="contact.html" class="active">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <div class="search-wrap">
+        <input type="text" id="searchInput" placeholder="Search products..." autocomplete="off"/>
+        <button id="searchBtn">&#128269;</button>
+        <div id="searchDropdown"></div>
+      </div>
+      <div class="cart-icon" id="cartIcon">
+        🛒 <span class="cart-count" id="cartCount">0</span>
+      </div>
+    </div>
+    <div class="hamburger" id="hamburger">&#9776;</div>
+  </nav>
+
+  <div id="cartSidebar">
+    <div class="cart-header">
+      <h3>Your Cart</h3>
+      <button id="closeCart">&times;</button>
+    </div>
+    <div id="cartItems"><p class="empty-cart">Your cart is empty.</p></div>
+    <div class="cart-footer">
+      <div class="cart-total">Total: ₹<span id="cartTotal">0</span></div>
+      <button class="btn-checkout" onclick="alert('Proceeding to checkout!')">Checkout</button>
+    </div>
+  </div>
+  <div id="cartOverlay"></div>
+
+  <div class="page-header">
+    <h1>Contact Us</h1>
+    <p>We'd love to hear from you</p>
+  </div>
+
+  <section class="contact-section">
+    <div class="contact-grid">
+
+      <!-- Info -->
+      <div class="contact-info fade-up">
+        <h2>Get In Touch</h2>
+        <p>Have questions about an order, or just want to say hello? Drop us a message!</p>
+        <ul class="contact-details">
+          <li>📍 Chennai, Tamil Nadu, India</li>
+          <li>📧 hello@trendythreads.in</li>
+          <li>📞 +91 98765 43210</li>
+          <li>⏰ Mon – Sat, 9am – 6pm</li>
+        </ul>
+        <div class="social-links">
+          <a href="#" title="Instagram">&#127758; Instagram</a>
+          <a href="#" title="Facebook">&#128214; Facebook</a>
+          <a href="#" title="WhatsApp">&#128172; WhatsApp</a>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div class="contact-form-wrap fade-up">
+        <form id="contactForm" novalidate>
+          <div class="form-group">
+            <label for="fname">Full Name <span>*</span></label>
+            <input type="text" id="fname" name="name" placeholder="Your full name"/>
+            <span class="field-error" id="nameErr"></span>
+          </div>
+          <div class="form-group">
+            <label for="femail">Email Address <span>*</span></label>
+            <input type="email" id="femail" name="email" placeholder="you@example.com"/>
+            <span class="field-error" id="emailErr"></span>
+          </div>
+          <div class="form-group">
+            <label for="fphone">Phone Number</label>
+            <input type="tel" id="fphone" name="phone" placeholder="+91 XXXXX XXXXX"/>
+          </div>
+          <div class="form-group">
+            <label for="fsubject">Subject <span>*</span></label>
+            <select id="fsubject" name="subject">
+              <option value="">Select a subject</option>
+              <option value="order">Place an Order</option>
+              <option value="track">Track my Order</option>
+              <option value="return">Return / Exchange</option>
+              <option value="general">General Enquiry</option>
+            </select>
+            <span class="field-error" id="subjectErr"></span>
+          </div>
+          <div class="form-group">
+            <label for="fmessage">Message <span>*</span></label>
+            <textarea id="fmessage" name="message" rows="5" placeholder="Tell us more..."></textarea>
+            <span class="field-error" id="msgErr"></span>
+            <span class="char-count"><span id="charNum">0</span>/500</span>
+          </div>
+          <button type="submit" class="btn-primary btn-submit" id="submitBtn">
+            <span class="btn-label">Send Message</span>
+            <span class="btn-loading" style="display:none;">Sending...</span>
+          </button>
+          <div id="formSuccess" class="form-success" style="display:none;">
+            ✅ Thank you! Your message has been sent successfully.
+          </div>
+          <div id="formError" class="form-err-msg" style="display:none;">
+            ❌ Something went wrong. Please try again.
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </section>
+
+  <div id="toast"></div>
+
+  <footer>
+    <p>&copy; 2026 Trendy Threads | Designed by Niranjana</p>
+  </footer>
+
+  <script src="main.js"></script>
+  <script>
+  $(document).ready(function(){
+
+    // Character counter
+    $('#fmessage').on('input', function(){
+      const len = $(this).val().length;
+      $('#charNum').text(len);
+      if(len > 500) $(this).val($(this).val().substring(0,500));
+    });
+
+    // Live validation
+    $('#fname').on('blur', validateName);
+    $('#femail').on('blur', validateEmail);
+    $('#fsubject').on('change', validateSubject);
+    $('#fmessage').on('blur', validateMessage);
+
+    // Form submit via jQuery AJAX → PHP
+    $('#contactForm').on('submit', function(e){
+      e.preventDefault();
+      const vn = validateName();
+      const ve = validateEmail();
+      const vs = validateSubject();
+      const vm = validateMessage();
+      if(!vn || !ve || !vs || !vm) return;
+
+      const $btn = $('#submitBtn');
+      $btn.prop('disabled', true);
+      $btn.find('.btn-label').hide();
+      $btn.find('.btn-loading').show();
+      $('#formSuccess, #formError').hide();
+
+      const formData = {
+        name:    $('#fname').val().trim(),
+        email:   $('#femail').val().trim(),
+        phone:   $('#fphone').val().trim(),
+        subject: $('#fsubject').val(),
+        message: $('#fmessage').val().trim()
+      };
+
+      // AJAX POST to PHP backend
+      $.ajax({
+        url: 'contact.php',
+        method: 'POST',
+        data: formData,
+        dataType: 'json',
+        success: function(res){
+          if(res.status === 'success'){
+            $('#formSuccess').fadeIn();
+            $('#contactForm')[0].reset();
+            $('#charNum').text('0');
+            showToast('Message sent successfully! 🎉');
+          } else {
+            $('#formError').text('❌ ' + (res.message || 'Something went wrong.')).fadeIn();
+          }
+        },
+        error: function(xhr){
+          // Graceful fallback for static hosting (no PHP)
+          if(xhr.status === 404){
+            $('#formSuccess').fadeIn();
+            $('#contactForm')[0].reset();
+            $('#charNum').text('0');
+            showToast('Message sent! (Demo mode) 🎉');
+          } else {
+            $('#formError').fadeIn();
+          }
+        },
+        complete: function(){
+          $btn.prop('disabled', false);
+          $btn.find('.btn-label').show();
+          $btn.find('.btn-loading').hide();
+        }
+      });
+    });
+
+    function validateName(){
+      const v = $('#fname').val().trim();
+      if(!v){ $('#nameErr').text('Name is required.'); return false; }
+      if(v.length < 2){ $('#nameErr').text('Name too short.'); return false; }
+      $('#nameErr').text(''); return true;
+    }
+    function validateEmail(){
+      const v = $('#femail').val().trim();
+      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if(!v){ $('#emailErr').text('Email is required.'); return false; }
+      if(!re.test(v)){ $('#emailErr').text('Enter a valid email.'); return false; }
+      $('#emailErr').text(''); return true;
+    }
+    function validateSubject(){
+      const v = $('#fsubject').val();
+      if(!v){ $('#subjectErr').text('Please select a subject.'); return false; }
+      $('#subjectErr').text(''); return true;
+    }
+    function validateMessage(){
+      const v = $('#fmessage').val().trim();
+      if(!v){ $('#msgErr').text('Message is required.'); return false; }
+      if(v.length < 10){ $('#msgErr').text('Message too short.'); return false; }
+      $('#msgErr').text(''); return true;
+    }
+  });
+  </script>
+</body>
+</html>

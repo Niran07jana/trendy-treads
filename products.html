@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Trendy Threads - Shop</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+</head>
+<body>
+
+  <div id="loader">
+    <div class="loader-text">Trendy Threads</div>
+    <div class="loader-bar"><span></span></div>
+  </div>
+
+  <nav id="navbar">
+    <div class="nav-brand">Trendy Threads</div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="products.html" class="active">Shop</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <div class="search-wrap">
+        <input type="text" id="searchInput" placeholder="Search products..." autocomplete="off"/>
+        <button id="searchBtn">&#128269;</button>
+        <div id="searchDropdown"></div>
+      </div>
+      <div class="cart-icon" id="cartIcon">
+        🛒 <span class="cart-count" id="cartCount">0</span>
+      </div>
+      <button id="loginBtn" onclick="openAuthModal()">Login</button>
+      <div class="user-chip-wrap">
+        <div id="userChip" onclick="toggleUserDropdown(event)">
+          <div class="avatar" id="userAvatar">?</div>
+          <span id="userName">User</span>
+          <span style="font-size:.7rem;margin-left:2px;color:var(--mid);">▾</span>
+        </div>
+        <div class="user-dropdown" id="userDropdown">
+          <button class="ud-item" onclick="openMyOrders()">
+            <span class="ud-icon">📦</span> My Orders
+          </button>
+          <div class="ud-divider"></div>
+          <button class="ud-item danger" onclick="logoutUser()">
+            <span class="ud-icon">🚪</span> Logout
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="hamburger" id="hamburger">&#9776;</div>
+  </nav>
+
+  <div id="cartSidebar">
+    <div class="cart-header">
+      <h3>Your Cart</h3>
+      <button id="closeCart">&times;</button>
+    </div>
+    <div id="cartItems"><p class="empty-cart">Your cart is empty.</p></div>
+    <div class="cart-footer">
+      <div class="cart-total">Total: ₹<span id="cartTotal">0</span></div>
+      <button class="btn-checkout" onclick="openCheckout()">Checkout</button>
+    </div>
+  </div>
+  <div id="cartOverlay"></div>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1>Our Collection</h1>
+    <p>Explore the latest in fashion</p>
+  </div>
+
+  <!-- Filters & Sort -->
+  <section class="shop-controls">
+    <div class="filter-btns">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="dress">Dresses</button>
+      <button class="filter-btn" data-filter="bag">Bags</button>
+      <button class="filter-btn" data-filter="footwear">Footwear</button>
+      <button class="filter-btn" data-filter="top">Tops</button>
+      <button class="filter-btn" data-filter="jacket">Jackets</button>
+      <button class="filter-btn" data-filter="jewellery">Jewellery</button>
+    </div>
+    <div class="sort-wrap">
+      <label>Sort by:</label>
+      <select id="sortSelect">
+        <option value="default">Featured</option>
+        <option value="low">Price: Low to High</option>
+        <option value="high">Price: High to Low</option>
+        <option value="name">Name A–Z</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- Products Grid -->
+  <section class="shop-grid-section">
+    <div class="products-grid" id="shopGrid"></div>
+    <p id="noResults" style="display:none; text-align:center; color:#aaa; padding:40px;">No products found.</p>
+  </section>
+
+  <!-- Quick View Modal -->
+  <div id="quickModal">
+    <div class="modal-box">
+      <button class="modal-close" id="modalClose">&times;</button>
+      <img id="modalImg" src="" alt=""/>
+      <div class="modal-info">
+        <h2 id="modalName"></h2>
+        <p id="modalPrice"></p>
+        <p id="modalDesc"></p>
+        <button class="btn-primary" id="modalAddCart">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+  <div id="modalOverlay"></div>
+
+  <!-- Auth Modal -->
+  <div id="authModal">
+    <div class="auth-overlay" onclick="closeAuthModal()"></div>
+    <div class="auth-box">
+      <button class="auth-close" onclick="closeAuthModal()">&times;</button>
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+        <button class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+      </div>
+      <div class="auth-panel active" id="loginPanel">
+        <h2>Welcome Back</h2>
+        <div class="auth-input-group">
+          <label>Email</label>
+          <input type="email" id="loginEmail" placeholder="you@email.com"/>
+        </div>
+        <div class="auth-input-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••"/>
+        </div>
+        <button class="auth-btn" onclick="doLogin()">Login</button>
+        <div class="auth-msg" id="loginMsg"></div>
+      </div>
+      <div class="auth-panel" id="registerPanel">
+        <h2>Create Account</h2>
+        <div class="auth-input-group">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="Your name"/>
+        </div>
+        <div class="auth-input-group">
+          <label>Email</label>
+          <input type="email" id="regEmail" placeholder="you@email.com"/>
+        </div>
+        <div class="auth-input-group">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Min. 6 characters"/>
+        </div>
+        <button class="auth-btn" onclick="doRegister()">Create Account</button>
+        <div class="auth-msg" id="registerMsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div id="checkoutModal">
+    <div class="checkout-overlay" onclick="closeCheckout()"></div>
+    <div class="checkout-box">
+      <button class="checkout-close" onclick="closeCheckout()">&times;</button>
+      <div id="checkoutForm">
+        <h2>Checkout</h2>
+        <p class="co-sub">Review your order and enter shipping details.</p>
+        <div class="co-items" id="coItems"></div>
+        <div class="co-total-row">
+          <span>Total</span>
+          <span>₹<span id="coTotal">0</span></span>
+        </div>
+        <p class="co-section-title">Shipping Details</p>
+        <div class="auth-input-group">
+          <label>Full Name</label>
+          <input type="text" id="coName" placeholder="Your name"/>
+        </div>
+        <div class="co-row">
+          <div class="auth-input-group">
+            <label>Phone</label>
+            <input type="tel" id="coPhone" placeholder="10-digit mobile"/>
+          </div>
+          <div class="auth-input-group">
+            <label>Pincode</label>
+            <input type="text" id="coPincode" placeholder="600001"/>
+          </div>
+        </div>
+        <div class="auth-input-group">
+          <label>Address</label>
+          <input type="text" id="coAddress" placeholder="Street / Area"/>
+        </div>
+        <div class="co-row">
+          <div class="auth-input-group">
+            <label>City</label>
+            <input type="text" id="coCity" placeholder="City"/>
+          </div>
+          <div class="auth-input-group">
+            <label>State</label>
+            <input type="text" id="coState" placeholder="State"/>
+          </div>
+        </div>
+        <div class="auth-msg" id="checkoutMsg"></div>
+        <button class="place-order-btn" onclick="placeOrder()">Place Order →</button>
+      </div>
+      <div class="order-success" id="orderSuccess">
+        <div class="success-icon">🎉</div>
+        <h2>Order Placed!</h2>
+        <p>Thank you for shopping with Trendy Threads.</p>
+        <div class="order-id" id="orderIdDisplay"></div>
+        <p>Your items:</p>
+        <div class="placed-items" id="placedItems"></div>
+        <button class="place-order-btn" style="margin-top:24px;" onclick="closeCheckout()">Continue Shopping</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Orders Modal -->
+  <div id="ordersModal">
+    <div class="orders-overlay" onclick="closeMyOrders()"></div>
+    <div class="orders-box">
+      <div class="orders-header">
+        <div>
+          <h2>My Orders</h2>
+          <p id="ordersUserLabel">Your order history</p>
+        </div>
+        <button class="orders-close" onclick="closeMyOrders()">&times;</button>
+      </div>
+      <div class="orders-body" id="ordersBody"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <footer>
+    <p>&copy; 2026 Trendy Threads | Designed by Niranjana</p>
+  </footer>
+
+  <script src="main.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    $(document).ready(function(){
+      renderShopGrid(products);
+      $('.filter-btn').on('click', function(){
+        $('.filter-btn').removeClass('active');
+        $(this).addClass('active');
+        applyShopFilters();
+      });
+      $('#sortSelect').on('change', function(){
+        applyShopFilters();
+      });
+    });
+
+    function applyShopFilters(){
+      const filter = $('.filter-btn.active').data('filter');
+      const sort   = $('#sortSelect').val();
+      let filtered = filter === 'all' ? [...products] : products.filter(p => p.category === filter);
+      if(sort === 'low')  filtered.sort((a,b) => a.price - b.price);
+      if(sort === 'high') filtered.sort((a,b) => b.price - a.price);
+      if(sort === 'name') filtered.sort((a,b) => a.name.localeCompare(b.name));
+      renderShopGrid(filtered);
+    }
+
+    function renderShopGrid(list){
+      const $grid = $('#shopGrid');
+      $grid.empty();
+      if(!list.length){ $('#noResults').show(); return; }
+      $('#noResults').hide();
+      list.forEach((p, i) => {
+        const card = `
+          <div class="product-card" data-category="${p.category}" style="animation-delay:${i*0.07}s">
+            <div class="card-img-wrap">
+              <img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='${p.fallback}'"/>
+              <div class="card-overlay">
+                <button class="btn-quick" onclick="openQuickView(${p.id})">Quick View</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <h3>${p.name}</h3>
+              <p class="card-price">₹${p.price.toLocaleString()}</p>
+              <button class="btn-add" onclick="addToCart(${p.id})">Add to Cart</button>
+            </div>
+          </div>`;
+        $grid.append(card);
+      });
+    }
+  </script>
+</body>
+</html>
